@@ -1,0 +1,16 @@
+/.runtime/
+/.venv/
+/dist/
+/output/
+__pycache__/
+*.py[cod]
+*.log
+*.user
+*.suo
+.env
+.vscode/
+.idea/
+node_modules/
+Thumbs.db
+.DS_Store
+~$*

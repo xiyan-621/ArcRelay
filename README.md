@@ -1,0 +1,39 @@
+# ArcRelay
+
+Windows 桌面地图工具，用于叠加跑道边界、模拟带时间戳的路线，在自有或已获授权的设备上测试位置回放。程序窗口和启动器沿用「定位台」与 LocationDesk 名称。
+
+[使用说明](使用说明.txt) · [技术说明](ARCHITECTURE.md) · [图文版 Word](定位台开发者技术说明.docx) · [文件与函数索引](项目结构与函数索引.md) · [场地 GeoJSON](developer/tracks.geojson)
+
+## 在 Windows 上启动
+
+1. 使用 Windows 10 或 11 x64，安装 [Python 3.12 x64](https://www.python.org/downloads/windows/) 和 Python Launcher（`py`）。系统需有 [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) 与 [Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+2. 选择 **Code → Download ZIP**，完整解压至可写目录。也可以使用 `git clone https://github.com/xiabeize114616-source/ArcRelay.git`。
+3. 首次双击 `Setup.cmd`，等待联网安装完成。脚本在项目内创建 `.venv`，按 [requirements.txt](requirements.txt) 安装依赖。以后直接打开 `LocationDesk.exe` 或 `Start-Location.cmd`。
+4. 启动失败时运行 `Check-Environment.cmd`。启动器的 [C# 源文件](developer/LocationDesk.cs) 和 [编译脚本](developer/build-launcher.cmd) 随项目提供。
+
+仓库提供源码和启动器。技术文档中提到的便携包另含 Python、ADB 和文件校验清单。`dependencies.json` 记录交接时的依赖版本，安装脚本只固定直接依赖。
+
+## 第一次试用
+
+首次启动显示上海财经大学武东田径场。选择浙大紫金港西场或东场，确认绿色「当前」标签，再切换卫星底图核对边界。进入「顺序定位 → 模拟跑步路线」，选起终点、圈数和全程配速，生成后核对题头里程和编号点。切换到带定位采样偏差的模式，可以比较两种记录的点列和长度。
+
+- **场地**　上财武东采用既有轮廓。紫金港东西两场独立拟合位置和方向，外沿按八道估算。虚线表示遮挡或推断段。影像拟合残差不能当作实地测量精度。
+- **数据**　预设、搜索缓存和日志保存在本机 `.runtime/location-ui/`。分享项目时请排除此目录。在线瓦片和地名搜索会向相应服务发出请求。
+- **设备**　预览和保存无需手机。使用 iOS 设备需驱动与配对信任。Android 需授权 USB 调试并提供 [Platform-Tools](https://developer.android.com/tools/releases/platform-tools)，可将 adb 所在目录加入 PATH。设备接口确认发送与手机上的应用采用坐标是两个独立环节。
+
+## 开发与复核
+
+在项目根目录用 PowerShell 执行。前两项使用安装好的 Python 环境，后两项需要 Node.js。测试使用本地数据与设备替身。
+
+```powershell
+.\.venv\Scripts\python.exe -B developer\verify-backend.py
+.\.venv\Scripts\python.exe -B developer\verify-calibration.py
+node developer\verify-model.cjs --check
+node developer\export-geojson.cjs --check
+```
+
+要复核界面、更新场地或构建便携包，请读 [技术说明](ARCHITECTURE.md)。打包脚本要求另行准备 `.runtime/python/` 的完整 Python 3.12 x64 环境和 `.runtime/android/platform-tools/` 的平台工具及许可文件，所需文件见 [package.py](developer/package.py)。
+
+## 来源与许可
+
+地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。卫星底图使用 Esri World Imagery，影像署名和第三方依赖说明见 [使用说明](使用说明.txt)。保留 [Leaflet 许可证](location_ui/web/vendor/LICENSE)。其他第三方组件适用各自许可。仓库原创部分暂未指定开源许可证。

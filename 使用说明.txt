@@ -1,0 +1,45 @@
+定位台三场地版 2.0
+ArcRelay · Windows x64
+
+GitHub 源码版需先安装 Python 3.12 x64 和 py 启动器，再双击 Setup.cmd。便携包可跳过此步。
+
+首次打开
+1. 将 ZIP 完整解压到一个可写目录。不要单独拖出 EXE。
+2. 双击 LocationDesk.exe，可选 Start-Location.cmd 作为备用入口。
+3. 默认打开上海财经大学武东田径场。点击地图左上方的「浙大紫金港西」或「浙大紫金港东」，地图会同时显示两块场地。绿色“当前”标签表示用于选起终点和生成路线的场地。
+4. 点击右上角「卫星」可原位核对边界。青色线表示最内圈，棕色线表示最外圈，遮挡区以虚线标示。浙大外沿按八道模型估算。
+5. 不连接手机也可以选点、生成路线和保存预设。地图底图及地名搜索需要联网。切换场地或生成路线都不会自动修改手机位置。
+
+路线和视图
+右侧「启动地图预设」会记住所选场地或自定义视图。三处内置场地独立保存顺序路线，旧版路线归入上财。
+进入「顺序定位」后展开「模拟跑步路线」。原有跑步轨迹与带定位偏差两种策略都使用当前场地坐标。
+切换场地会暂存各自的草稿和表单。关闭窗口前按「保存预设」保存要保留的路线。路线预设包含点列和时序，不保存整套模拟表单。
+
+运行条件
+适用于 Intel 或 AMD 64 位 Windows 10 / 11。便携包随附 Python 和 ADB。源码版使用 .venv，Android 用户可将 adb 加入 PATH。
+需要系统的 .NET Framework 4.8 与 Microsoft Edge WebView2 Runtime。启动失败可运行 Check-Environment.cmd。
+使用设备接口时还需要相应 USB 驱动、设备信任或调试授权。Android 使用系统测试位置提供程序。
+状态显示发送成功只说明设备接口接受了请求，具体手机应用可能采用其他位置来源。
+本包不含用户的路线、历史搜索、调试记录或配对文件。运行时本机数据写入 .runtime/location-ui/。
+移动自用副本前先退出程序。给他人交接时用原始 ZIP 或开发者打包脚本。
+
+给开发者
+先读根目录《定位台开发者技术说明.docx》，再看《项目结构与函数索引.md》。
+location_ui/ 是程序实际运行的源码。developer/ 内含启动器源码、复算脚本、跑道 GeoJSON、校准点和打包脚本。
+无需连接设备即可在 PowerShell 运行以下命令
+.\.runtime\python\python.exe -E -s -B developer\verify-files.py
+.\.runtime\python\python.exe -E -s -B developer\verify-calibration.py
+.\.runtime\python\python.exe -E -s -B developer\verify-backend.py
+.\.runtime\python\python.exe -E -s -B developer\verify-window.py
+
+第三方资料
+OpenStreetMap contributors，ODbL 1.0。https://www.openstreetmap.org/copyright
+卫星底图来自 Esri, Vantor, Earthstar Geographics, and the GIS User Community，历史参考影像来自 Esri, Maxar。
+https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer
+Leaflet 许可证见 location_ui/web/vendor/LICENSE，便携包的 Python 许可证见 .runtime/python/LICENSE.txt。
+Python 分发包与版本见 dependencies.json，各包的许可见 Lib/site-packages 中对应的 dist-info 目录。
+pymobiledevice3 11.55.1，GPL-3.0。https://github.com/doronz88/pymobiledevice3
+Android Platform-Tools 的 NOTICE.txt 与 source.properties 在便携包内随 ADB 一并保留。
+https://android.googlesource.com/platform/packages/modules/adb/
+WebView2 下载 https://developer.microsoft.com/microsoft-edge/webview2/
+.NET Framework 下载 https://dotnet.microsoft.com/download/dotnet-framework/net48
