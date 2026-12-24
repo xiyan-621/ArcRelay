@@ -1,5 +1,6 @@
 * text=auto
-*.cmd text eol=crlf
+*.cmd text=auto eol=crlf
+*.geojson text eol=lf
 *.exe binary
 *.png binary
 *.ico binary
