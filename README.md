@@ -4,10 +4,19 @@ Windows 桌面地图工具，用于叠加跑道边界、模拟带时间戳的路
 
 [使用说明](使用说明.txt) · [技术说明](ARCHITECTURE.md) · [图文版 Word](定位台开发者技术说明.docx) · [文件与函数索引](项目结构与函数索引.md) · [场地 GeoJSON](developer/tracks.geojson)
 
-## 在 Windows 上启动
+## [下载 Windows x64 免安装便携版 ↓](https://github.com/xiyan-621/ArcRelay/releases/download/v2.0.0/LocationDesk-Windows-x64-portable.zip)
+
+**v2.0.0 · 98.3 MiB · Windows 10 / 11（Intel 或 AMD 64 位）**　[发布说明与 SHA-256 校验值](https://github.com/xiyan-621/ArcRelay/releases/tag/v2.0.0)
+
+1. 点击上方链接，下载 `LocationDesk-Windows-x64-portable.zip`，完整解压到一个可写目录。
+2. 打开解压后的 `LocationDesk` 文件夹，双击 **`LocationDesk.exe`**。请保留同目录的 `.runtime` 和其他文件。
+
+便携版已带 Python、运行依赖和 ADB，无需运行 `Setup.cmd`。系统需要 .NET Framework 4.8 和 Edge WebView2 Runtime。打不开时可运行 `Check-Environment.cmd` 检查。连接手机另需相应的 USB 驱动和授权。
+
+## 从源码运行（开发者）
 
 1. 使用 Windows 10 或 11 x64，安装 [Python 3.12 x64](https://www.python.org/downloads/windows/) 和 Python Launcher（`py`）。系统需有 [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) 与 [Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
-2. 选择 **Code → Download ZIP**，完整解压至可写目录。也可以使用 `git clone https://github.com/xiabeize114616-source/ArcRelay.git`。
+2. 选择 **Code → Download ZIP**，完整解压至可写目录。也可以使用 `git clone https://github.com/xiyan-621/ArcRelay.git`。
 3. 首次双击 `Setup.cmd`，等待联网安装完成。脚本在项目内创建 `.venv`，按 [requirements.txt](requirements.txt) 安装依赖。以后直接打开 `LocationDesk.exe` 或 `Start-Location.cmd`。
 4. 启动失败时运行 `Check-Environment.cmd`。启动器的 [C# 源文件](developer/LocationDesk.cs) 和 [编译脚本](developer/build-launcher.cmd) 随项目提供。
 
