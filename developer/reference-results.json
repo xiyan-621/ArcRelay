@@ -1,0 +1,106 @@
+{
+  "settings": {
+    "laps": 3,
+    "start": 0,
+    "finish": 0,
+    "direction": 1,
+    "startOffset": 0.4,
+    "finishOffset": 0.4,
+    "paceSeconds": 330,
+    "seed": 20261224,
+    "walkInterval": 400,
+    "walkIntervalCv": 0.55,
+    "walkKmh": 4,
+    "walkLength": 24,
+    "walkLengthCv": 0.25,
+    "walkTerrain": "mixed",
+    "walkLane": 0,
+    "bendWalkLane": 0,
+    "speedVariation": 0.09,
+    "drift": 0.55,
+    "speedCorrelation": 35,
+    "driftCorrelation": 14,
+    "laneGap": 54,
+    "laneGapCv": 0.6,
+    "bend": 0
+  },
+  "intervalSeconds": 2,
+  "observation": {
+    "strength": 1,
+    "spacing": 28
+  },
+  "venues": {
+    "sufe-wudong": {
+      "geometry": {
+        "contoursSHA256": "8eba66078ad98473e50ac925a267215f5a46ab78282ef2ddef2ac56e66c27c51",
+        "innerM": 393.2861837447046,
+        "outerM": 461.69329700164883,
+        "mappedReferenceM": 395.3506618077889,
+        "widthM": [
+          7.996182114345995,
+          15.049068790353404
+        ],
+        "roundTrips": 141,
+        "maxRoundtripM": 1.0393982228259513e-07
+      },
+      "example": {
+        "distanceM": 1281.2326488811107,
+        "durationS": 422.80677413073647,
+        "plainCount": 213,
+        "observedCount": 181,
+        "drops": 42,
+        "normalSHA256": "8bfcc5aad9d107b2b94f6683e4c33c9042d3361f44ccc500ad015acd10759de3",
+        "observationSHA256": "867feaf28ed5d2beaa7e8bb3b54c64b1122df138295de36c8f4d72c6eaff70d4"
+      },
+      "extraScenarios": 7
+    },
+    "zju-zjg-west": {
+      "geometry": {
+        "contoursSHA256": "df49d04c36e20d60e249451cc35788540c734b11c46920a00b4ada22c0a4ccef",
+        "innerM": 398.1162401343998,
+        "outerM": 459.4401224278566,
+        "mappedReferenceM": 400.001201520133,
+        "widthM": [
+          9.759999998622428,
+          9.760000001299629
+        ],
+        "roundTrips": 141,
+        "maxRoundtripM": 9.86117401295238e-08
+      },
+      "example": {
+        "distanceM": 1286.6593531892247,
+        "durationS": 424.5975865524509,
+        "plainCount": 214,
+        "observedCount": 185,
+        "drops": 42,
+        "normalSHA256": "3cc488afb66dc4b28e41780fc016bd9e5227dc8a0a8d181516993b88a982b8f5",
+        "observationSHA256": "a5287b3fd0442e4f45789cd95da3ff84b114342e702e1a60b8559849db115a1b"
+      },
+      "extraScenarios": 7
+    },
+    "zju-zjg-east": {
+      "geometry": {
+        "contoursSHA256": "26f3e3c5cf05a593e723ceaab1a863b381dedc849f790fff7507af11114ec451",
+        "innerM": 398.11624013432316,
+        "outerM": 459.4401224277545,
+        "mappedReferenceM": 400.00120152020787,
+        "widthM": [
+          9.75999999872051,
+          9.760000001335149
+        ],
+        "roundTrips": 141,
+        "maxRoundtripM": 9.819015457875192e-08
+      },
+      "example": {
+        "distanceM": 1286.6593531892236,
+        "durationS": 424.59758655243206,
+        "plainCount": 214,
+        "observedCount": 185,
+        "drops": 42,
+        "normalSHA256": "917f72037404711e51dc1e187b17a45142ba9b14009f065946c85acbd6dab155",
+        "observationSHA256": "b9aaad599bb467e7d816cd601c911c2d32912fe22354673b1951299dad84b6f8"
+      },
+      "extraScenarios": 7
+    }
+  }
+}
