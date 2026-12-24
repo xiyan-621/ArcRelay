@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>定位台 · 三场地版</title>
+  <link rel="icon" type="image/svg+xml" href="location-icon.svg">
+  <link rel="stylesheet" href="vendor/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/dist/leaflet.js"></script>
+  <script defer src="ruler.js"></script>
+  <script defer src="wudong-track.js"></script>
+  <script defer src="running-model.js"></script>
+  <script defer src="running-course.js"></script>
+  <script defer src="tracks.js"></script>
+  <script defer src="track-layers.js"></script>
+  <script defer src="map-views.js"></script>
+  <script defer src="running-observation.js"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="run-simulation.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="branding">
+      <img class="app-icon" src="location-icon.svg" width="46" height="46" alt="">
+      <div>
+        <h1>定位台</h1>
+        <p id="active-venue" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="device">
+      <span class="device-pill" id="device"><i></i><span id="device-text">正在检查连接</span></span>
+      <button class="plain" id="refresh" type="button" disabled>刷新连接</button>
+    </div>
+    <section class="route-distance-card" id="route-distance-card" aria-label="路线总路程和播放进度">
+      <div class="route-distance-total">
+        <div id="route-distance-title">模拟路线总路程</div>
+        <div class="route-distance-value"><strong id="route-distance-value">—</strong><span>米</span></div>
+      </div>
+      <div class="route-progress-summary">
+        <div class="route-progress-numbers">
+          <span>已完成 <strong id="route-distance-done">0.0</strong> 米</span>
+          <span>未完成 <strong id="route-distance-remaining">—</strong> 米</span>
+          <strong id="route-progress-percent">0%</strong>
+        </div>
+        <progress id="route-progress" max="100" value="0" aria-label="路线完成进度"></progress>
+        <p id="route-distance-detail" role="status">生成或加载路线后显示进度。</p>
+      </div>
+    </section>
+  </header>
+  <main>
+    <section class="map-panel" aria-label="选点地图">
+      <div id="map" tabindex="0" aria-label="地图，点击任意位置选点"></div>
+      <div class="ruler" id="ruler" role="group" aria-label="地图测距尺">
+        <div class="ruler-track" id="ruler-track" aria-hidden="true">
+          <span class="ruler-tick" style="--tick:25%"></span>
+          <span class="ruler-tick ruler-half" style="--tick:50%"></span>
+          <span class="ruler-tick" style="--tick:75%"></span>
+        </div>
+        <button class="ruler-endpoint" id="ruler-start" type="button" aria-label="测距起点，拖动或使用方向键调整"></button>
+        <button class="ruler-endpoint" id="ruler-end" type="button" aria-label="测距终点，拖动或使用方向键调整"></button>
+        <button class="ruler-grip" id="ruler-grip" type="button" aria-describedby="ruler-hint">
+          <span class="ruler-dots" aria-hidden="true"></span><span id="ruler-distance">—</span>
+        </button>
+        <span class="visually-hidden" id="ruler-hint">拖动标签或尺身移动整把尺。拖两端对准要测的两个点。</span>
+      </div>
+      <div class="search-panel">
+        <form id="search-form" class="search-box">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="query" aria-label="搜索地点或经纬度" placeholder="搜索地点或经纬度" maxlength="140" autocomplete="off" spellcheck="false">
+          <button type="submit" id="search-button">搜索</button>
+        </form>
+        <div class="search-results" id="search-results" hidden></div>
+      </div>
+      <div class="map-modes segmented" role="group" aria-label="底图">
+        <button type="button" data-basemap="street" aria-pressed="true">地图</button>
+        <button type="button" data-basemap="satellite" aria-pressed="false">卫星</button>
+      </div>
+      <div class="map-bookmarks">
+        <div id="venue-buttons" class="segmented" role="group" aria-label="切换跑道场地"></div>
+        <button type="button" class="bookmark" id="track-toggle" aria-pressed="true" aria-controls="track-legend">隐藏跑道</button>
+      </div>
+      <div class="map-alert" id="map-alert" role="status" hidden>地图加载失败。请检查网络，或在搜索框输入经纬度。</div>
+    </section>
+    <aside aria-label="定位设置">
+      <section class="map-view-presets" aria-label="启动地图预设">
+        <label for="map-view-select">启动地图预设</label>
+        <div class="map-view-choice">
+          <select id="map-view-select" aria-label="下次启动显示的地图预设"></select>
+          <button class="secondary" id="map-view-go" type="button">回到预设</button>
+        </div>
+        <details>
+          <summary>管理自定义视图</summary>
+          <label for="map-view-name">预设名称</label>
+          <input id="map-view-name" maxlength="40" placeholder="输入新名称可新建预设">
+          <div class="map-view-actions">
+            <button class="secondary" id="map-view-save" type="button">保存当前视图</button>
+            <button class="secondary" id="map-view-delete" type="button">删除预设</button>
+          </div>
+          <p>保存地图中心、缩放、所属场地和跑道显隐。同名更新，新名称新建。三处内置场地始终保留。</p>
+        </details>
+        <p id="map-view-status" role="status"></p>
+      </section>
+      <nav class="side-nav" aria-label="定位模式">
+        <button id="single-tab" type="button" aria-pressed="true" aria-controls="single-panel">单点定位</button>
+        <button id="route-tab" type="button" aria-pressed="false" aria-controls="route-panel">顺序定位</button>
+      </nav>
+      <section id="single-panel" aria-labelledby="point-title">
+      <div class="panel-title">
+        <h2 id="point-title">在地图上选点</h2>
+        <p id="point-detail">放大地图后，点击想要的位置。</p>
+      </div>
+      <dl class="coordinates">
+        <div><dt>纬度</dt><dd id="latitude">—</dd></div>
+        <div><dt>经度</dt><dd id="longitude">—</dd></div>
+      </dl>
+      <div class="precision">
+        <span class="tag">WGS84</span>
+        <span id="resolution"></span>
+      </div>
+      <p class="precision-note">屏幕比例是估算值。建筑轮廓与实际入口可能有偏差，选点前请放大核对。</p>
+      <div class="actions">
+        <button class="primary" id="apply" type="button" disabled>应用到手机</button>
+        <button class="secondary" id="restore" type="button" disabled>恢复真实定位</button>
+      </div>
+      </section>
+      <section class="route-editor" id="route-panel" aria-label="顺序定位设置" hidden>
+        <details class="run-section" id="run-panel">
+          <summary>模拟跑步路线</summary>
+          <form class="run-form" id="run-form" novalidate>
+            <strong class="run-venue" id="run-venue"></strong>
+            <div class="route-row">
+              <label class="route-field">完整圈数 <input id="run-laps" type="number" min="0" max="100" step="1" value="3"></label>
+              <label class="route-field">全程配速（分:秒/km） <input id="run-pace" type="text" value="5:30" maxlength="8"></label>
+              <label class="route-field" id="run-interval-field">采样间隔（秒） <input id="run-interval" type="number" min="0" step="any" value="2"></label>
+              <label class="route-field">方向 <select id="run-direction"><option value="1">逆时针</option><option value="-1">顺时针</option></select></label>
+            </div>
+            <div class="route-row">
+              <button class="secondary" id="run-start" type="button" aria-pressed="false">选起点</button>
+              <button class="secondary" id="run-finish" type="button" aria-pressed="false">选终点</button>
+            </div>
+            <label class="run-checkbox"><input id="run-close-lap" type="checkbox" checked> 终点同起点</label>
+            <p class="route-hint" id="run-points">起点在西侧直道北端。终点同起点。</p>
+            <p class="route-hint">终点不同时，先跑完整圈数，再沿所选方向到终点。配速包含步行；总距离按地图上的实际曲线计算。</p>
+            <details class="run-advanced">
+              <summary>步行恢复</summary>
+              <div class="route-row">
+                <label class="route-field">平均恢复间隔（米） <input id="run-walk-interval" type="number" min="0" max="10000" step="1" value="400"></label>
+                <label class="route-field">恢复间隔变异系数 <input id="run-walk-cv" type="number" min="0" max="1.5" step="0.05" value="0.55"></label>
+                <label class="route-field">步行时速（km/h） <input id="run-walk-speed" type="number" min="2" max="5.5" step="0.1" value="4"></label>
+                <label class="route-field">平均步行距离（米） <input id="run-walk-length" type="number" min="12" max="40" step="1" value="24"></label>
+                <label class="route-field">步行距离变异系数 <input id="run-walk-length-cv" type="number" min="0" max="1" step="0.05" value="0.25"></label>
+                <label class="route-field">步行位置 <select id="run-terrain"><option value="mixed">直道和弯道</option><option value="straight">仅直道</option><option value="bend">仅弯道</option></select></label>
+                <label class="route-field">直道步行跑道 <select id="run-walk-lane"><option value="0">自动</option><option value="3">第 3 道</option><option value="4">第 4 道</option><option value="5">第 5 道</option><option value="6">第 6 道</option><option value="7">第 7 道</option><option value="8">第 8 道</option></select></label>
+                <label class="route-field">弯道步行跑道 <select id="run-bend-walk-lane"><option value="0">自动</option><option value="7">第 7 道</option><option value="8">第 8 道</option></select></label>
+              </div>
+              <p class="route-hint">平均恢复间隔填 0 可关闭步行。</p>
+            </details>
+            <details class="run-advanced">
+              <summary>跑速与换道分布</summary>
+              <div class="route-row">
+                <label class="route-field">速度波动（%） <input id="run-speed-variation" type="number" min="0" max="20" step="1" value="9"></label>
+                <label class="route-field">偏线标准差（米） <input id="run-drift" type="number" min="0" max="1.5" step="0.05" value="0.55"></label>
+                <label class="route-field">速度相关距离（米） <input id="run-speed-correlation" type="number" min="8" max="160" step="1" value="35"></label>
+                <label class="route-field">偏线相关距离（米） <input id="run-drift-correlation" type="number" min="5" max="80" step="1" value="14"></label>
+                <label class="route-field">平均留道距离（米） <input id="run-lane-gap" type="number" min="8" max="300" step="1" value="54"></label>
+                <label class="route-field">留道变异系数 <input id="run-lane-cv" type="number" min="0" max="1.5" step="0.05" value="0.60"></label>
+                <label class="route-field">弯道选线 <select id="run-bend"><option value="0">内外变化</option><option value="-1">偏内</option><option value="1">偏外</option></select></label>
+                <label class="route-field">随机种子 <input id="run-seed" type="number" min="0" max="4294967295" step="1" placeholder="留空随机"></label>
+              </div>
+            </details>
+            <label class="route-field">模拟策略
+              <select id="run-strategy"><option value="normal">原有跑步轨迹</option><option value="observation">带定位偏差</option></select>
+            </label>
+            <div id="run-observation-settings" class="run-observation-settings" hidden>
+              <div class="route-row">
+                <label class="route-field">恢复偏移幅度（%） <input id="run-bias-strength" type="number" min="25" max="200" step="5" value="100"></label>
+                <label class="route-field">常规中断间距（米） <input id="run-bias-spacing" type="number" min="12" max="160" step="1" value="28"></label>
+              </div>
+              <p class="route-hint">按上方间隔采样，自动保留中断前后两端的点。漏点期间没有新点，恢复后按时间继续。</p>
+            </div>
+            <button class="secondary" id="run-generate" type="submit">生成跑步路线</button>
+            <p class="route-notice" id="run-notice" role="status" aria-live="polite"></p>
+          </form>
+        </details>
+        <div class="route-section">
+          <label class="route-field">路线预设
+            <select id="route-presets"><option value="">未保存路线</option></select>
+          </label>
+          <div class="route-row route-preset-actions">
+            <button class="secondary" id="route-new" type="button">新建预设</button>
+            <button class="secondary route-danger" id="route-delete" type="button" disabled>删除预设</button>
+          </div>
+          <div class="route-name">
+            <label class="route-field">预设名称 <input id="route-name" maxlength="64" placeholder="输入名称"></label>
+            <button class="secondary" id="route-save" type="button" disabled>保存预设</button>
+          </div>
+        </div>
+        <div class="route-section">
+          <div class="route-list-head">
+            <h3>顺序点 <span id="route-total">0</span></h3>
+            <button class="secondary" id="route-add" type="button" aria-pressed="false">图上加点</button>
+          </div>
+          <p class="route-hint" id="route-hint">点「图上加点」后，按顺序点击地图。</p>
+          <ol class="route-points" id="route-points" aria-label="顺序点"></ol>
+          <div class="route-pager" id="route-pager" hidden>
+            <button class="secondary" id="route-prev" type="button">上一页</button>
+            <span id="route-page"></span>
+            <button class="secondary" id="route-next" type="button">下一页</button>
+          </div>
+        </div>
+        <div class="route-section">
+          <div class="route-row">
+            <label class="route-field">切换间隔（秒） <input id="route-interval" type="number" min="0" step="any" value="5" required></label>
+            <label class="route-field">本次播放点数 <input id="route-limit" type="number" min="1" step="1" placeholder="全部"></label>
+          </div>
+          <div class="route-row route-play-actions">
+            <button class="primary" id="route-start" type="button" disabled>开始顺序定位</button>
+            <button class="secondary" id="route-stop" type="button" disabled>停止</button>
+          </div>
+          <button class="secondary" id="route-restore" type="button" disabled>恢复真实定位</button>
+          <p class="route-notice" id="route-notice" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="track-legend" id="track-legend" aria-labelledby="track-title" hidden>
+        <h3 id="track-title"></h3>
+        <div class="track-keys">
+          <span><b class="track-key track-inner" aria-hidden="true"></b>最内圈</span>
+          <span><b class="track-key track-outer" aria-hidden="true"></b>最外圈</span>
+          <span><b class="track-key track-estimate" aria-hidden="true"></b>遮挡估算</span>
+        </div>
+        <p id="track-note"></p>
+        <div class="track-sources" id="track-sources"></div>
+      </section>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">
+        <i aria-hidden="true"></i><span id="feedback-text">用 USB 连接并解锁手机后即可应用定位。</span>
+      </div>
+      <div class="current" id="current" hidden>
+        <div><i aria-hidden="true"></i>手机模拟定位</div>
+        <output id="current-position"></output>
+        <span id="virtual-device-accuracy">iPhone 精度半径：接口未返回</span>
+        <span id="virtual-map-accuracy"></span>
+      </div>
+      <div class="current real-current" id="real-current" hidden>
+        <div><i aria-hidden="true"></i><span id="real-location-source"></span></div>
+        <output id="real-location-position"></output>
+        <span id="real-location-accuracy"></span>
+      </div>
+      <footer><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">报告地图问题 ↗</a></footer>
+    </aside>
+  </main>
+</body>
+</html>
