@@ -35,6 +35,8 @@ function mountRunningSimulator(map, overlay, routeEditor) {
       else input.value = draft.fields[i];
     });
     syncStrategy();
+    endpoints.refresh();
+    training.refresh();
     notice("");
     updateEndpoints();
   }
@@ -66,6 +68,7 @@ function mountRunningSimulator(map, overlay, routeEditor) {
     const at = value => `参考里程 ${value.station.toFixed(1)} 米处`;
     field("points").textContent = `起点 ${at(start)} · ${closeLap.checked ? "终点同起点" : `终点 ${at(finish)}`}`;
     markEndpoints();
+    endpoints.sync();
   }
 
   function setPicking(which) {
@@ -89,10 +92,51 @@ function mountRunningSimulator(map, overlay, routeEditor) {
     return value;
   }
 
-  function parameters() {
+  function trainingValues() {
     const pace = /^([0-9]{1,2})[:：]([0-5][0-9])$/.exec(field("pace").value.trim());
     const paceSeconds = pace ? Number(pace[1]) * 60 + Number(pace[2]) : 0;
     if (paceSeconds < 60 || paceSeconds > 3600) throw new Error("请按 5:30 的格式输入全程配速，范围为 1:00 到 60:00 / 公里。");
+    return {laps: number("laps", "完整圈数", {integer: true}), paceSeconds};
+  }
+
+  const formatPace = seconds => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  const {LAP, MIN_OFFSET, MAX_OFFSET} = RunningRouteModel;
+  const validPoint = p => Number.isFinite(p?.station) && p.station >= 0 && p.station < LAP
+    && Number.isFinite(p.offset) && p.offset >= MIN_OFFSET && p.offset <= MAX_OFFSET;
+  const coords = ({station, offset}) => ({station, offset});
+  const endpoints = mountRunPresets({
+    root: field("endpoints"), label: "起终点", scope: "当前场地", key: () => "endpoints." + venue.id,
+    capture: () => ({start: coords(start), finish: coords(closeLap.checked ? start : finish), closed: closeLap.checked}),
+    valid: v => validPoint(v?.start) && validPoint(v.finish) && typeof v.closed === "boolean",
+    describe: v => v.start.station.toFixed(1) + " m → " + (v.closed ? "同起点" : v.finish.station.toFixed(1) + " m"),
+    apply(v) {
+      if (!routeEditor.canGenerate()) throw new Error("请先停止顺序定位再切换起终点。");
+      setPicking("");
+      routeEditor.finishPicking();
+      start = v.start;
+      finish = v.finish;
+      closeLap.checked = v.closed;
+      overlay.show();
+      updateEndpoints();
+      notice("");
+    }
+  });
+  const training = mountRunPresets({
+    root: field("training"), label: "圈数与配速", scope: "全部场地", key: () => "training",
+    capture: trainingValues,
+    valid: v => Number.isInteger(v?.laps) && v.laps >= 0 && v.laps <= 100
+      && Number.isInteger(v.paceSeconds) && v.paceSeconds >= 60 && v.paceSeconds <= 3600,
+    describe: v => v.laps + " 圈 · " + formatPace(v.paceSeconds) + "/km",
+    apply(v) {
+      field("laps").value = v.laps;
+      field("pace").value = formatPace(v.paceSeconds);
+      notice("");
+    }
+  });
+  for (const name of ["pace", "laps"]) field(name).addEventListener("input", training.sync);
+
+  function parameters() {
+    const {laps, paceSeconds} = trainingValues();
     const seedField = field("seed");
     const seed = !seedField.value && !seedField.validity.badInput
       ? crypto.getRandomValues(new Uint32Array(1))[0] : number("seed", "随机种子", {integer: true});
@@ -100,7 +144,7 @@ function mountRunningSimulator(map, overlay, routeEditor) {
     const endpoint = closeLap.checked ? start : finish;
     return {
       paceSeconds, seed, walkInterval,
-      laps: number("laps", "完整圈数", {integer: true}), direction: Number(field("direction").value),
+      laps, direction: Number(field("direction").value),
       start: start.station, startOffset: start.offset, finish: endpoint.station, finishOffset: endpoint.offset,
       walkIntervalCv: walkInterval ? number("walk-cv", "恢复间隔变异系数") : 0,
       walkKmh: walkInterval ? number("walk-speed", "步行时速") : 4,
@@ -153,9 +197,7 @@ function mountRunningSimulator(map, overlay, routeEditor) {
       } else {
         sampled = sampleRunningRoute(run, course, interval);
       }
-      const paceMinutes = Math.floor(settings.paceSeconds / 60);
-      const paceSeconds = String(settings.paceSeconds % 60).padStart(2, "0");
-      const message = `已生成 ${sampled.points.length} 个点 · ${run.distance.toFixed(1)} 米 · ${run.duration.toFixed(1)} 秒 · 全程 ${paceMinutes}:${paceSeconds}/km · 种子 ${settings.seed}${observationSummary}。`;
+      const message = `已生成 ${sampled.points.length} 个点 · ${run.distance.toFixed(1)} 米 · ${run.duration.toFixed(1)} 秒 · 全程 ${formatPace(settings.paceSeconds)}/km · 种子 ${settings.seed}${observationSummary}。`;
       if (routeEditor.useGenerated({...sampled, interval, message, distanceMeters: run.distance})) {
         setPicking("");
         panel.open = false;

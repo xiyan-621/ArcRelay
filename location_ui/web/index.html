@@ -18,6 +18,7 @@
   <script defer src="map-views.js"></script>
   <script defer src="running-observation.js"></script>
   <script defer src="routes.js"></script>
+  <script defer src="run-presets.js"></script>
   <script defer src="run-simulation.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -129,8 +130,26 @@
       <section class="route-editor" id="route-panel" aria-label="顺序定位设置" hidden>
         <details class="run-section" id="run-panel">
           <summary>模拟跑步路线</summary>
-          <form class="run-form" id="run-form" novalidate>
+          <div class="run-presets">
             <strong class="run-venue" id="run-venue"></strong>
+            <div id="run-endpoints"></div>
+            <div id="run-training"></div>
+            <p class="route-hint">选择后填入下方参数，点击「生成跑步路线」生效。</p>
+          </div>
+          <template id="run-preset-template">
+            <div class="run-preset-row">
+              <label class="route-field"><span></span><select></select></label>
+              <button type="button" class="secondary" data-action="save">保存</button>
+              <button type="button" class="secondary route-danger" data-action="delete" disabled>删除</button>
+            </div>
+            <form class="run-preset-row" hidden>
+              <label class="route-field"><input maxlength="32" placeholder="预设名称" autocomplete="off" required></label>
+              <button type="submit" class="secondary" data-action="confirm">确认</button>
+              <button type="button" class="secondary" data-action="cancel">取消</button>
+            </form>
+            <p class="route-notice" role="status" aria-live="polite"></p>
+          </template>
+          <form class="run-form" id="run-form" novalidate>
             <div class="route-row">
               <label class="route-field">完整圈数 <input id="run-laps" type="number" min="0" max="100" step="1" value="3"></label>
               <label class="route-field">全程配速（分:秒/km） <input id="run-pace" type="text" value="5:30" maxlength="8"></label>

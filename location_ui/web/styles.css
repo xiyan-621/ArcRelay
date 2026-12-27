@@ -148,6 +148,14 @@ aside { padding: 22px 20px 14px; display: flex; flex-direction: column; overflow
 .route-map-number.current { background: #895911; outline: 2px solid #ffdb85; }
 .run-section { min-width: 0; padding: 10px; border: 1px solid #dbe8e3; border-radius: 8px; background: #f4f8f6; }
 .run-section summary { cursor: pointer; color: #155c50; font-size: 13px; font-weight: 700; }
+.run-presets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 9px; padding-bottom: 8px; border-bottom: 1px solid #dce8e3; }
+.run-presets > *, .run-preset-row select { min-width: 0; text-overflow: ellipsis; }
+.run-preset-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 5px; align-items: end; }
+.run-preset-row > label { display: contents; }
+.run-preset-row > label > span { grid-column: 1 / -1; }
+.run-preset-row [data-action="save"], .run-preset-row [data-action="confirm"] { color: #075e54; background: #e4f3ed; border-color: #bfdcd1; }
+.run-presets form, .run-presets .route-notice:not(:empty) { margin-top: 5px; }
+.run-presets .route-notice { overflow-wrap: anywhere; }
 .run-form { display: grid; gap: 8px; margin-top: 9px; }
 .run-checkbox { display: flex; align-items: center; gap: 5px; color: #465e5c; font-size: 12px; }
 .run-checkbox input { margin: 0; accent-color: var(--accent); }
