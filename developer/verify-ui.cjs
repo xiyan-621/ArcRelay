@@ -185,6 +185,74 @@ async function verify(browser,url) {
   const paired=await state();
   assert.ok(paired.fits && paired.labels===4 && paired.fieldNames.length===2);
   await page.reload();assert.equal((await state()).id,east);
+  // The two input libraries are independent of the saved point list.
+  const ends=el("run-endpoints"), plans=el("run-training");
+  const saveInput=async(root,name)=>{
+    await root.locator('[data-action="save"]').click();
+    await root.locator("input").fill(name);
+    await root.locator('[data-action="confirm"]').click();
+    assert.equal(await root.locator("select").inputValue(),name);
+  };
+  await click("route-tab"); await openRun();
+  await click("run-start"); await mapClick(72,2.4);
+  await click("run-finish"); await mapClick(287,5.3);
+  const picked=await el("run-points").textContent();
+  assert.equal(await el("run-close-lap").isChecked(),false);
+  await saveInput(ends,"两端");
+  await el("run-close-lap").check();
+  assert.equal(await ends.locator("select").inputValue(),"");
+  await saveInput(ends,"整圈");
+  await el("run-laps").fill("4"); await el("run-pace").fill("5:70");
+  await plans.locator('[data-action="save"]').click();
+  assert.match(await plans.locator('[role="status"]').textContent(),/配速/);
+  await el("run-pace").fill("6：08");
+  await saveInput(plans,"轻松跑");
+  await el("run-laps").fill("6");
+  page.once("dialog",d=>d.accept());
+  await saveInput(plans,"轻松跑");
+  assert.equal(await plans.locator("option").count(),2);
+  await campus(sufe).click();
+  assert.equal(await ends.locator("option").count(),1);
+  await plans.locator("select").selectOption("轻松跑");
+  assert.equal(await el("run-laps").inputValue(),"6");
+  assert.equal(await el("run-pace").inputValue(),"6:08");
+  await campus(east).click();
+  await page.reload(); await click("route-tab"); await openRun();
+  await el("run-interval").fill("4");
+  await el("run-strategy").selectOption("observation");
+  await ends.locator("select").selectOption("整圈");
+  assert.ok(await el("run-close-lap").isChecked());
+  await ends.locator("select").selectOption("两端");
+  assert.equal(await el("run-points").textContent(),picked);
+  assert.equal(await el("run-close-lap").isChecked(),false);
+  await plans.locator("select").selectOption("轻松跑");
+  assert.equal(await el("run-laps").inputValue(),"6");
+  assert.equal(await el("run-pace").inputValue(),"6:08");
+  assert.equal(await el("run-interval").inputValue(),"4");
+  assert.equal(await el("run-strategy").inputValue(),"observation");
+  assert.equal((await state()).overflow,0);
+  assert.equal(await count(),0);
+  assert.deepEqual(await page.evaluate(()=>window.sent),[]);
+  if(process.env.LOCATIONDESK_PRESET_SHOT) {
+    await page.locator(".run-presets").scrollIntoViewIfNeeded();
+    await page.locator(".run-presets").screenshot({path:process.env.LOCATIONDESK_PRESET_SHOT});
+  }
+  await generate("normal","17");
+  assert.ok(await distance()>2590 && await distance()<2950);
+  await openRun();
+  for(const root of [ends,plans]){
+    page.once("dialog",d=>d.accept());
+    await root.locator('[data-action="delete"]').click();
+  }
+  await page.reload(); await click("route-tab"); await openRun();
+  assert.equal(await ends.locator("option").count(),2);
+  assert.equal(await plans.locator("option").count(),1);
+  await page.evaluate(()=>localStorage.setItem("location-desk.run-presets.v1.training","broken"));
+  await page.reload(); await click("route-tab"); await openRun();
+  assert.ok(await plans.locator('[data-action="save"]').isDisabled());
+  assert.equal(await ends.locator("option").count(),2);
+  await generate("normal","17");
+  console.log("PASS: input presets, editing, scope, reload, combination, deletion, corrupt storage and generation.");
   assert.deepEqual(errors,[]);
   console.log("PASS: map, basemaps, offline, projections, both strategies, per-venue drafts, saved routes, mock playback, endpoints, migration, recovery and 810x650 layout.");
 }
