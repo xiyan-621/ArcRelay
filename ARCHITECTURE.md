@@ -142,6 +142,17 @@ LocationDesk.exe 以相对路径启动 pythonw.exe。Bottle 提供本地页面�
 
 > 后端文件位于 location_ui，前端文件位于其 web 子目录，随包提供 Leaflet 1.9.4。
 
+### 2.1 版的模拟参数预设
+
+`run-presets.js` 负责两组命名预设。使用 WebView2 的 localStorage，以名称和参数对象组成的二元组数组存储。`run-simulation.js` 负责读取和应用表单值，两个策略共用同一份输入。
+
+| 存储键 | 记录内容 |
+| --- | --- |
+| `location-desk.run-presets.v1.endpoints.<venueId>` | `start`、`finish` 分别保存参考里程 `station` 和横向偏移 `offset`，单位为米。`closed` 记录终点同起点。 |
+| `location-desk.run-presets.v1.training` | `laps` 为 0 至 100 的整数，`paceSeconds` 为每公里 60 至 3600 秒的整数。 |
+
+切换场地时刷新两组列表。修改参数后取消原选中状态，已保存记录保持不变。加载不生成、不播放，也不改变方向、模拟策略、采样间隔和随机种子。损坏的记录组会阻止该组写入，手动输入和其他预设仍可用。已有路线的 `routes.json` 格式保持不变。回归脚本 `developer/verify-ui.cjs` 覆盖跨场地隔离、刷新、覆盖、组合、删除和异常存储。
+
 ### 顺序点与预设
 
 routes.json 根对象含 version = 1 和 routes 数组。路线含 id、name、venueId、interval、points 和可选的总距离 distanceMeters。点的 lat、lon 使用十进制字符串，服务端统一为 7 位小数，纬度绝对值上限 85.0511288，经度上限 180。

@@ -4,9 +4,9 @@ Windows 桌面地图工具，用于叠加跑道边界、模拟带时间戳的路
 
 [使用说明](使用说明.txt) · [技术说明](ARCHITECTURE.md) · [图文版 Word](定位台开发者技术说明.docx) · [文件与函数索引](项目结构与函数索引.md) · [场地 GeoJSON](developer/tracks.geojson)
 
-## [下载 Windows x64 免安装便携版 ↓](https://github.com/xiyan-621/ArcRelay/releases/download/v2.0.0/LocationDesk-Windows-x64-portable.zip)
+## [下载 Windows x64 免安装便携版 ↓](https://github.com/xiyan-621/ArcRelay/releases/download/v2.1.0/LocationDesk-Windows-x64-portable.zip)
 
-**v2.0.0 · 98.3 MiB · Windows 10 / 11（Intel 或 AMD 64 位）**　[发布说明与 SHA-256 校验值](https://github.com/xiyan-621/ArcRelay/releases/tag/v2.0.0)
+**v2.1.0 · 98.3 MiB · Windows 10 / 11（Intel 或 AMD 64 位）**　[发布说明与 SHA-256 校验值](https://github.com/xiyan-621/ArcRelay/releases/tag/v2.1.0)
 
 1. 点击上方链接，下载 `LocationDesk-Windows-x64-portable.zip`，完整解压到一个可写目录。
 2. 打开解压后的 `LocationDesk` 文件夹，双击 **`LocationDesk.exe`**。请保留同目录的 `.runtime` 和其他文件。
@@ -21,6 +21,19 @@ Windows 桌面地图工具，用于叠加跑道边界、模拟带时间戳的路
 4. 启动失败时运行 `Check-Environment.cmd`。启动器的 [C# 源文件](developer/LocationDesk.cs) 和 [编译脚本](developer/build-launcher.cmd) 随项目提供。
 
 仓库提供源码和启动器。技术文档中提到的便携包另含 Python、ADB 和文件校验清单。`dependencies.json` 记录交接时的依赖版本，安装脚本只固定直接依赖。
+
+## 模拟参数预设
+
+在 **顺序定位 → 模拟跑步路线** 中，可以分别保存两组常用参数，重新打开程序后仍可调用。
+
+| 预设 | 保存内容 | 适用范围 |
+| --- | --- | --- |
+| 起终点 | 起点和终点在跑道上的位置、横向偏移、终点同起点开关 | 仅当前场地 |
+| 圈数与配速 | 完整圈数、包含步行的全程配速 | 全部场地 |
+
+先在地图上选点或填写参数，再点对应一行的「保存」，输入名称并确认。同名保存会询问是否覆盖。下次从两个下拉框分别选择，核对参数后点击「生成跑步路线」。选择不会替换已有顺序点，也不会自动播放。删除预设会保留当前表单值。
+
+预设保存在当前安装目录的本地 WebView 数据中。升级便携版前关闭旧程序，保留原目录作备份。需要沿用本机设置时，可在同一台电脑将旧版的 `.runtime/location-ui/` 复制到新解压的 `LocationDesk/.runtime/` 下，首次启动前完成。请勿把个人数据一起分发。
 
 ## 第一次试用
 
