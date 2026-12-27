@@ -45,9 +45,9 @@ function geometry(venue) {
   const inner=dense(g.inner), outer=dense(g.outer);
   const width=inner.map((p,i)=>norm(p,outer[i]));
   if (venue.id==='sufe-wudong') {
-    // Byte-for-byte coordinate sequence of both contours before the dual-venue refactor.
-    assert.equal(digest([g.inner.contour,g.outer.contour]),'8eba66078ad98473e50ac925a267215f5a46ab78282ef2ddef2ac56e66c27c51');
-    assert.ok(Math.abs(Math.min(...width)-7.996)<.002 && Math.abs(Math.max(...width)-15.049)<.002);
+    // Pin the Esri z19 fit and check the actual WGS84 width and projected length.
+    assert.equal(digest([g.inner.contour,g.outer.contour]),'2463648f62af2aac0700951813624f9d1ab756f9c41cb2d77de25604a579ff03');
+    assert.ok(Math.abs(Math.min(...width)-9.560)<.002 && Math.abs(Math.max(...width)-13.490)<.002);
   } else assert.ok(width.every(w=>Math.abs(w-9.76)<1e-6));
   const reference=Array.from({length:8000},(_,i)=>c.point(i/20,0));
   let maxRoundtripM=0;
@@ -59,7 +59,7 @@ function geometry(venue) {
   assert.ok(maxRoundtripM<1e-4,'projection round trip');
   const mapped=closedLength(reference);
   if (venue.campus==='zju-zjg') assert.ok(Math.abs(mapped-400)<.01);
-  if (venue.id==='sufe-wudong') assert.ok(Math.abs(mapped-395.35069)<.005);
+  if (venue.id==='sufe-wudong') assert.ok(Math.abs(mapped-399.84193)<.005);
   return {contoursSHA256:digest([g.inner.contour,g.outer.contour]),innerM:closedLength(inner),
     outerM:closedLength(outer),mappedReferenceM:mapped,widthM:[Math.min(...width),Math.max(...width)],
     roundTrips:stations.length*3,maxRoundtripM};

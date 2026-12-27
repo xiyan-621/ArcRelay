@@ -32,25 +32,25 @@
   "venues": {
     "sufe-wudong": {
       "geometry": {
-        "contoursSHA256": "8eba66078ad98473e50ac925a267215f5a46ab78282ef2ddef2ac56e66c27c51",
-        "innerM": 393.2861837447046,
-        "outerM": 461.69329700164883,
-        "mappedReferenceM": 395.3506618077889,
+        "contoursSHA256": "2463648f62af2aac0700951813624f9d1ab756f9c41cb2d77de25604a579ff03",
+        "innerM": 397.79670991660817,
+        "outerM": 464.54878779303095,
+        "mappedReferenceM": 399.84192635326673,
         "widthM": [
-          7.996182114345995,
-          15.049068790353404
+          9.560144767667255,
+          13.489664599086728
         ],
         "roundTrips": 141,
-        "maxRoundtripM": 1.0393982228259513e-07
+        "maxRoundtripM": 1.0476709334892091e-7
       },
       "example": {
-        "distanceM": 1281.2326488811107,
-        "durationS": 422.80677413073647,
-        "plainCount": 213,
-        "observedCount": 181,
+        "distanceM": 1294.9167262044155,
+        "durationS": 427.32251964743165,
+        "plainCount": 215,
+        "observedCount": 185,
         "drops": 42,
-        "normalSHA256": "8bfcc5aad9d107b2b94f6683e4c33c9042d3361f44ccc500ad015acd10759de3",
-        "observationSHA256": "867feaf28ed5d2beaa7e8bb3b54c64b1122df138295de36c8f4d72c6eaff70d4"
+        "normalSHA256": "1a2b42ee6a0cef04208af3d8c8b7c5f26e71096db5f383a0618bd86ab7c3d520",
+        "observationSHA256": "ceae2d0643a7873fc0daf66a8500875d40683f386ca773e400e122950be2341f"
       },
       "extraScenarios": 7
     },
@@ -65,7 +65,7 @@
           9.760000001299629
         ],
         "roundTrips": 141,
-        "maxRoundtripM": 9.86117401295238e-08
+        "maxRoundtripM": 9.86117401295238e-8
       },
       "example": {
         "distanceM": 1286.6593531892247,
@@ -89,7 +89,7 @@
           9.760000001335149
         ],
         "roundTrips": 141,
-        "maxRoundtripM": 9.819015457875192e-08
+        "maxRoundtripM": 9.819015457875192e-8
       },
       "example": {
         "distanceM": 1286.6593531892236,

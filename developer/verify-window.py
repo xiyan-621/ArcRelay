@@ -39,7 +39,7 @@ try:
             """)
             result.update(snapshot)
             assert snapshot['builtins']==3 and snapshot['fields']==2, snapshot
-            assert snapshot['sufe']['venue']=='sufe-wudong' and snapshot['sufe']['points']==213
+            assert snapshot['sufe']['venue']=='sufe-wudong' and snapshot['sufe']['points']==215
             assert snapshot['zju']['venue']=='zju-zjg-west' and snapshot['zju']['points']==185
             assert snapshot['east']['venue']=='zju-zjg-east' and snapshot['east']['points']==214
             assert "120.078" in snapshot["east"]["first"] and "120.076" in snapshot["zju"]["first"]

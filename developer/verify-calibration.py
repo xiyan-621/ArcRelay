@@ -87,6 +87,45 @@ def verify(reference, features):
     return result
 
 
+def verify_wudong(features):
+    """Check distances from held-out satellite transects to the exported WGS84 polylines."""
+    import statistics
+    meta=json.loads((BASE/"calibration-wudong.json").read_text(encoding="utf8"))
+    lat,lon=meta["origin"]
+    angle=math.radians(meta["bearing"])
+    h=meta["half"]
+    w=math.sqrt(1-0.0066943799901413165*math.sin(math.radians(lat))**2)
+    sx=math.pi/180*6378137*math.cos(math.radians(lat))/w
+    sy=math.pi/180*6378137*(1-0.0066943799901413165)/w**3
+    def point(i,r):
+        section,offset=divmod(i,96)
+        t=(offset+.5)/96
+        ds=r*math.sin(t*math.pi)
+        dd=r*math.cos(t*math.pi)
+        a,d=[(-h-ds,dd),((2*t-1)*h,-r),(h+ds,-dd),((1-2*t)*h,r)][section]
+        return a*math.sin(angle)+d*math.cos(angle),-a*math.cos(angle)+d*math.sin(angle)
+    def gap(x,y,a,b):
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        u=min(1,max(0,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
+        return math.hypot(x-a[0]-dx*u,y-a[1]-dy*u)
+    obj={}
+    for channel,count in [("inner",165),("outer",152)]:
+        f=next(f for f in features if f["id"]=="sufe-wudong-"+channel)
+        line=[((x-lon)*sx,(y-lat)*sy) for x,y in f["geometry"]["coordinates"]]
+        old=[]; current=[]
+        for row in meta[channel]:
+            if not row["i"]%2:continue
+            x,y=point(row["i"],row["r"])
+            dist=min(gap(x,y,a,b) for a,b in zip(line,line[1:]))
+            assert abs(dist-row["new"])<.001, (channel,row["i"],dist)
+            old.append(row["old"])
+            current.append(dist)
+        assert len(current)==count and statistics.median(current)<statistics.median(old)
+        obj[channel]=dict(n=count,old_median=statistics.median(old),median_m=statistics.median(current),
+                          p90_m=statistics.quantiles(current,n=10,method="inclusive")[8],max_m=max(current))
+    return obj
+
+
 def main():
     geo=json.loads((BASE/"tracks.geojson").read_text(encoding="utf-8"))
     features=geo["features"]
@@ -105,6 +144,7 @@ def main():
         calibration=json.loads((BASE/name).read_text(encoding="utf-8"))
         result[calibration["site"]]=verify(calibration,features)
     assert set(result)=={"zju-zjg-west","zju-zjg-east"}
+    result["sufe-wudong"]=verify_wudong(features)
     print(json.dumps(result,indent=2))
 
 

@@ -47,8 +47,9 @@ def collect():
         files[name]=DEV/name if (DEV/name).exists() else ROOT/name
     for name in ("build-launcher.cmd","LocationDesk.cs","package.py","verify-model.cjs","verify-backend.py",
                  "verify-window.py","verify-ui.cjs","verify-calibration.py","export-geojson.cjs","verify-files.py",
-                 "reference-results.json","calibration.json","calibration-east.json","tracks.geojson","extract-transects.py"):
+                 "reference-results.json","calibration.json","calibration-east.json","calibration-wudong.json","tracks.geojson","extract-transects.py"):
         files["developer/"+name]=DEV/name
+    files["ARCHITECTURE.md"]=ROOT/"ARCHITECTURE.md"
     files[DOC]=DIST/DOC if (DIST/DOC).is_file() else ROOT/DOC
     files[INDEX]=DEV/INDEX if (DEV/INDEX).is_file() else ROOT/INDEX
     packages={}
