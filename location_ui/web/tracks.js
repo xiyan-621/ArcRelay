@@ -32,8 +32,11 @@ function createTrackCatalog() {
     {
       id: "sufe-wudong", short: "上财武东", title: "上海财经大学武东田径场",
       preset: "一号预设", city: "上海", geometry: createWudongTrackGeometry(),
-      estimated: {inner: [["south", 5 / 24, 21 / 24]], outer: [["south", 6 / 24, 20 / 24]]},
-      note: "沿用武东路影像校准轮廓。南弯受树影遮挡，虚线为估算段。",
+      estimated: {
+        inner: [["north", .03, .10], ["north", .87, .96], ["south", .39, .63], ["south", .80, .92]],
+        outer: [["north", 0, .12], ["south", .33, .67], ["south", .78, 1], ["east", 0, .075], ["east", .94, 1]]
+      },
+      note: "按当前卫星底图的蓝色跑道边缘重绘。树冠遮挡和铺装交接处为虚线估算段。",
       links: [["学校场馆", "https://sports.sufe.edu.cn/63/a8/c1930a222120/page.htm"],
               ["高德地点", "https://www.amap.com/place/B00156EMTQ"]]
     },

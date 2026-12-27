@@ -38,7 +38,10 @@ function mountRunningSimulator(map, overlay, routeEditor) {
     endpoints.refresh();
     training.refresh();
     notice("");
-    updateEndpoints();
+    if (draft) {
+      field("last-used").hidden = true;
+      updateEndpoints();
+    } else restoreLast();
   }
   function syncStrategy() {
     field("observation-settings").hidden = strategy.value !== "observation";
@@ -104,10 +107,15 @@ function mountRunningSimulator(map, overlay, routeEditor) {
   const validPoint = p => Number.isFinite(p?.station) && p.station >= 0 && p.station < LAP
     && Number.isFinite(p.offset) && p.offset >= MIN_OFFSET && p.offset <= MAX_OFFSET;
   const coords = ({station, offset}) => ({station, offset});
+  const endpointValues = () => ({
+    start: coords(start), finish: coords(closeLap.checked ? start : finish), closed: closeLap.checked
+  });
+  const validEndpoints = v => validPoint(v?.start) && validPoint(v.finish) && typeof v.closed === "boolean";
+  const validTraining = v => Number.isInteger(v?.laps) && v.laps >= 0 && v.laps <= 100
+    && Number.isInteger(v.paceSeconds) && v.paceSeconds >= 60 && v.paceSeconds <= 3600;
   const endpoints = mountRunPresets({
     root: field("endpoints"), label: "起终点", scope: "当前场地", key: () => "endpoints." + venue.id,
-    capture: () => ({start: coords(start), finish: coords(closeLap.checked ? start : finish), closed: closeLap.checked}),
-    valid: v => validPoint(v?.start) && validPoint(v.finish) && typeof v.closed === "boolean",
+    capture: endpointValues, valid: validEndpoints,
     describe: v => v.start.station.toFixed(1) + " m → " + (v.closed ? "同起点" : v.finish.station.toFixed(1) + " m"),
     apply(v) {
       if (!routeEditor.canGenerate()) throw new Error("请先停止顺序定位再切换起终点。");
@@ -124,8 +132,7 @@ function mountRunningSimulator(map, overlay, routeEditor) {
   const training = mountRunPresets({
     root: field("training"), label: "圈数与配速", scope: "全部场地", key: () => "training",
     capture: trainingValues,
-    valid: v => Number.isInteger(v?.laps) && v.laps >= 0 && v.laps <= 100
-      && Number.isInteger(v.paceSeconds) && v.paceSeconds >= 60 && v.paceSeconds <= 3600,
+    valid: validTraining,
     describe: v => v.laps + " 圈 · " + formatPace(v.paceSeconds) + "/km",
     apply(v) {
       field("laps").value = v.laps;
@@ -134,6 +141,60 @@ function mountRunningSimulator(map, overlay, routeEditor) {
     }
   });
   for (const name of ["pace", "laps"]) field(name).addEventListener("input", training.sync);
+
+  // Remember only accepted generations. Loading defaults must not alter the map,
+  // replace a route, trigger playback or depend on the saved preset names.
+  const lastKey = "location-desk.last-run.v1";
+  function readLast() {
+    try {
+      const value = JSON.parse(localStorage.getItem(lastKey));
+      if (value && typeof value === "object" && !Array.isArray(value)) return value;
+    } catch { /* Unavailable or damaged storage must not block the simulator. */ }
+    return {};
+  }
+  function rememberLast({laps, paceSeconds}) {
+    const last = readLast();
+    try {
+      localStorage.setItem(lastKey, JSON.stringify({
+        endpoints: {...last.endpoints, [venue.id]: endpointValues()},
+        training: {laps, paceSeconds}
+      }));
+      field("last-used").hidden = true;
+    } catch {
+      field("last-used").textContent = "本机存储不可用，未记住本次参数。";
+      field("last-used").hidden = false;
+    }
+  }
+  function restoreLast() {
+    const last = readLast();
+    const points = last.endpoints?.[venue.id];
+    const plan = last.training;
+    const restored = [];
+    if (validEndpoints(points)) {
+      start = coords(points.start);
+      finish = coords(points.finish);
+      closeLap.checked = points.closed;
+      restored.push("起终点");
+    }
+    if (validTraining(plan)) {
+      // Zero complete laps only works with a distinct finishing station.
+      if (plan.laps > 0 || (!closeLap.checked && start.station !== finish.station)) {
+        field("laps").value = plan.laps;
+        restored.push("圈数");
+      }
+      field("pace").value = formatPace(plan.paceSeconds);
+      restored.push("全程配速");
+    }
+    updateEndpoints();
+    if (validEndpoints(points)) endpoints.matchCurrent();
+    if (validTraining(plan)) training.matchCurrent();
+    field("last-used").textContent = "已沿用上次的" + restored.join("、");
+    field("last-used").hidden = !restored.length;
+  }
+  restoreLast();
+  function clearRestoreHint() { field("last-used").hidden = true; }
+  for (const control of [field("laps"), field("pace"), closeLap]) control.addEventListener("input", clearRestoreHint);
+  for (const name of ["endpoints", "training"]) field(name).querySelector("select").addEventListener("change", clearRestoreHint);
 
   function parameters() {
     const {laps, paceSeconds} = trainingValues();
@@ -200,6 +261,7 @@ function mountRunningSimulator(map, overlay, routeEditor) {
       const message = `已生成 ${sampled.points.length} 个点 · ${run.distance.toFixed(1)} 米 · ${run.duration.toFixed(1)} 秒 · 全程 ${formatPace(settings.paceSeconds)}/km · 种子 ${settings.seed}${observationSummary}。`;
       if (routeEditor.useGenerated({...sampled, interval, message, distanceMeters: run.distance})) {
         setPicking("");
+        rememberLast(settings);
         panel.open = false;
         notice("");
         overlay.show();
@@ -218,6 +280,7 @@ function mountRunningSimulator(map, overlay, routeEditor) {
         notice("请点击地图上内外圈之间的跑道。", "error");
         return true;
       }
+      clearRestoreHint();
       if (picking === "start") start = point;
       else { finish = point; closeLap.checked = false; }
       setPicking("");

@@ -120,5 +120,12 @@ function mountRunPresets({root, label, scope, key, capture, valid, describe, app
     commit(next, "", "已删除预设，当前参数保留。");
   });
   refresh();
-  return {refresh, sync};
+  function matchCurrent() {
+    if (save.disabled) return;
+    const current = JSON.stringify(capture());
+    const match = [...items].find(([, value]) => JSON.stringify(value) === current);
+    select.value = match ? match[0] : "";
+    sync();
+  }
+  return {refresh, sync, matchCurrent};
 }
